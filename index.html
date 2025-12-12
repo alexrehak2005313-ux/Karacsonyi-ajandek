@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Évszakos programok</title>
+<!-- Google Fonts import -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+body {
+    background-color: #000000;
+    color: white;
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+h1 {
+    margin: 20px 0 10px 0;
+    font-size: 36px;
+    font-family: 'Dancing Script', cursive;
+    color: #FFD700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    background: linear-gradient(90deg, #FFD700, #FFEC8B, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { background-position: -200px; }
+    100% { background-position: 200px; }
+}
+
+.card-container {
+    perspective: 1000px;
+    margin: 10px;
+    width: 120px;
+    height: 170px;
+    display: inline-block;
+}
+
+.card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+    cursor: pointer;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+
+.card.flipped {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.front {
+    background-color: #1E90FF;
+    border: 2px solid black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.heart {
+    font-size: 36px;
+    animation: pulse 1.5s infinite;
+}
+
+.back {
+    background-color: #FFFFFF;
+    color: black;
+    border: 2px solid #1E90FF;
+    transform: rotateY(180deg);
+    font-size: 14px;
+    padding: 8px;
+    text-align: center;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.season-container {
+    margin-bottom: 40px;
+}
+</style>
+</head>
+<body>
+
+<script>
+// ---------- Jelszóvédelem ----------
+const password = "20050313"; // a jelszó
+let input = prompt("Add meg a jelszót a weboldal megnyitásához:");
+if(input !== password){
+    alert("Helytelen jelszó! Az oldal nem nyílik meg.");
+    document.body.innerHTML = "<h1 style='color:red;text-align:center;margin-top:50px;'>Hozzáférés megtagadva</h1>";
+    throw new Error("Helytelen jelszó");
+}
+</script>
+
+<h1>Téli programok</h1>
+<div id="winter" class="season-container"></div>
+
+<h1>Tavaszi programok</h1>
+<div id="spring" class="season-container"></div>
+
+<h1>Nyári programok</h1>
+<div id="summer" class="season-container"></div>
+
+<h1>Őszi programok</h1>
+<div id="autumn" class="season-container"></div>
+
+<h1>Téli programok újra</h1>
+<div id="winter2" class="season-container"></div>
+
+<script>
+// Shuffle függvény
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+// Függvény: hány hét telt el a kezdő dátumtól
+function getWeekIndex(startDate) {
+    const today = new Date();
+    const msInWeek = 7*24*60*60*1000;
+    return Math.floor((today - startDate)/msInWeek);
+}
+
+// Kártya létrehozó
+function createSeasonCards(containerId, cards, startDate){
+    let weekIndex = getWeekIndex(startDate);
+    cards.forEach((text, index)=>{
+        let containerDiv = document.getElementById(containerId);
+
+        let container = document.createElement('div');
+        container.className = 'card-container';
+
+        let card = document.createElement('div');
+        card.className = 'card';
+
+        let front = document.createElement('div');
+        front.className = 'card-face front';
+        let heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.innerHTML = '❤️‍🔥';
+        front.appendChild(heart);
+
+        let back = document.createElement('div');
+        back.className = 'card-face back';
+        back.innerHTML = text;
+
+        card.appendChild(front);
+        card.appendChild(back);
+        container.appendChild(card);
+        containerDiv.appendChild(container);
+
+        if(index <= weekIndex){
+            // elérhető heti kártya
+            card.addEventListener('click', ()=>{
+                card.classList.add('flipped');
+                setTimeout(()=>{
+                    card.style.opacity = 0.3;
+                    card.style.cursor = "not-allowed";
+                }, 600);
+            });
+        } else {
+            // még nem elérhető
+            card.style.opacity = 0.3;
+            card.style.cursor = "not-allowed";
+        }
+    });
+}
+
+// ---------- Kártyák ----------
+let winterCards = [
+    "Közös hóember építés (opcionális)",
+    "Szánkózás (opcionális)",
+    "Közös sütés",
+    "Forró csoki, forralt bor film nézés közben",
+    "Hócsatázni Bogyival (opcionális)",
+    "Karácsonyi vásár meglátogatása",
+    "Szeretlek ❤",
+    "Csiki bármikor (10perc)",
+    "Joker",
+    "Csiki bármikor (30perc)",
+    "Csiki bármikor (60perc)",
+    "Film választás",
+    "Egy kártya visszahozása"
+];
+
+// keverés csak egyszer
+shuffle(winterCards);
+
+// felosztás: 10 + 3
+let winterCardsMain = winterCards.slice(0, 10);
+let winterCardsExtra = winterCards.slice(10); // 3 db
+
+let springCards = [
+    "Fotózkodás a szabadban",
+    "Piknik",
+    "Naplemente nézése",
+    "Közös séta a Dunaparton Bogyival",
+    "Görkorizás",
+    "Közös ebéd, vacsora",
+    "Csiki bármikor (10perc)",
+    "Joker",
+    "Csiki bármikor (30perc)",
+    "Csiki bármikor (60perc)",
+    "Film választás",
+    "Egy kártya visszahozása"
+];
+shuffle(springCards);
+
+let summerCards = [
+    "Fagyizás",
+    "Éjszakai csillagnézés",
+    "Hideg limonádé közösen",
+    "Fotózkodás",
+    "Shoppingolás (helyet te választod)",
+    "Közös meki",
+    "Ebéd, Vacsi",
+    "Csiki bármikor (10perc)",
+    "Joker",
+    "Csiki bármikor (30perc)",
+    "Csiki bármikor (60perc)",
+    "Film választás",
+    "Egy kártya visszahozása"
+];
+shuffle(summerCards);
+
+let autumnCards = [
+    "Séta a színes falevelek közt",
+    "Közös kávé",
+    "Közös program Bogyival",
+    "Festés, kreatívkodás (témát te választod)",
+    "Közös sütizés",
+    "Könyv vásárlás",
+    "Csiki bármikor (10perc)",
+    "Joker",
+    "Csiki bármikor (30perc)",
+    "Csiki bármikor (60perc)",
+    "Film választás",
+    "Egy kártya visszahozása"
+];
+shuffle(autumnCards);
+
+// ---------- Dátumok ----------
+let winterStart = new Date("2025-12-24");
+let springStart = new Date("2026-03-04");
+let summerStart = new Date("2026-06-03");
+let autumnStart = new Date("2026-09-02");
+let winter2Start = new Date("2026-12-02");
+
+// ---------- Kártyák létrehozása ----------
+createSeasonCards('winter', winterCardsMain, winterStart);  // 10 kártya
+createSeasonCards('spring', springCards, springStart);
+createSeasonCards('summer', summerCards, summerStart);
+createSeasonCards('autumn', autumnCards, autumnStart);
+createSeasonCards('winter2', winterCardsExtra, winter2Start); // 3 kártya
+
+</script>
+</body>
+</html>
